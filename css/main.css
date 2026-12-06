@@ -343,6 +343,7 @@ pre.code { background: #f4f4f4; }
 
 /* ---------- 未上线置灰 ---------- */
 .launch-note { background: var(--note); border: 1px solid #999966; padding: 6px 10px; font-size: 12px; color: #666600; margin: 0 0 12px; }
+.live-note { background: #e8f5e8; border: 1px solid #669966; padding: 6px 10px; font-size: 12px; color: #336633; margin: 0 0 12px; }
 [data-launch-off] input, [data-launch-off] select, [data-launch-off] textarea, [data-launch-off] button,
 input:disabled, select:disabled, textarea:disabled, button:disabled {
   color: #808080; text-shadow: 1px 1px 0 #fff; background: var(--face); box-shadow: none; cursor: not-allowed;

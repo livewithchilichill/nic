@@ -3,7 +3,6 @@
   'use strict';
   var BASE = /\/notices\//.test(location.pathname) ? '../' : '';
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   /* ---------- 统一 RSS：实时解析 feed.xml ---------- */
   var rssBox = document.getElementById('rss-preview');
@@ -34,46 +33,47 @@
     loadRss();
   }
 
-  /* ---------- 状态监测：种子检查 + 九十日 strips ---------- */
+  /* ---------- 状态监测：同步 status.livewith.cc 的 Upptime 汇总 ---------- */
   var svcTable = document.getElementById('svc-table');
   if (svcTable) {
-    var SVCS = [
-      ['注册局门户', 'nic.livewith.cc', 42, 11, 'ok'],
-      ['活动地图', 'map.livewith.cc', 68, 22, 'ok'],
-      ['社区论坛', 'bbs.livewith.cc', 95, 33, 'ok'],
-      ['剪贴板', 'paste.livewith.cc', 51, 44, 'ok'],
-      ['站群文档', 'wiki.livewith.cc', 74, 55, 'ok'],
-      ['短链重定向', 'go.livewith.cc', 23, 66, 'ok'],
-      ['统一认证', 'auth.livewith.cc', 37, 77, 'ok'],
-      ['API 网关', 'api.livewith.cc', 29, 88, 'deg'],
-      ['WHOIS 演示', 'nic.livewith.cc/whois', 12, 99, 'ok']
-    ];
-    var check = 0;
-    function strip(seed) {
-      var rnd = mulberry(seed * 7919 + 13);
-      var cells = '';
-      for (var i = 0; i < 90; i++) {
-        var r = rnd();
-        var col = r < 0.955 ? '#009966' : r < 0.985 ? '#ff9900' : r < 0.997 ? '#336699' : '#cc0000';
-        cells += '<span title="D-' + (90 - i) + '" style="display:inline-block;width:5px;height:12px;margin-right:1px;background:' + col + '"></span>';
-      }
-      return cells;
+    var SUMMARY_URL = 'https://raw.githubusercontent.com/livewithchilichill/status/main/history/summary.json';
+    var svcChecked = document.getElementById('status-checked');
+    var svcCount = document.getElementById('status-count');
+    function svcBadge(st) {
+      if (st === 'up') return '<span class="badge-ok">operational</span>';
+      if (st === 'degraded') return '<span class="badge-upd">degraded</span>';
+      if (st === 'down') return '<span style="color:var(--red);font-weight:bold">outage</span>';
+      return '<span style="color:var(--steel);font-weight:bold">' + esc(st || 'unknown') + '</span>';
     }
-    function render() {
-      var rows = SVCS.map(function (s, i) {
-        var rnd = mulberry(s[3] * 104729 + check * 31 + 7);
-        var lat = Math.round(s[2] + rnd() * 18);
-        var st = s[4] === 'deg' && check % 3 === 2 ? 'ok' : s[4];
-        var badge = st === 'ok' ? '<span class="badge-ok">operational</span>' : st === 'deg' ? '<span class="badge-upd">degraded</span>' : '<span style="color:var(--steel);font-weight:bold">maintenance</span>';
-        var up = (99.9 + rnd() * 0.09).toFixed(2);
-        return '<tr><td>' + s[0] + '</td><td class="mono">' + s[1] + '</td><td>' + badge + '</td><td class="num">' + lat + ' ms</td><td style="white-space:nowrap">' + strip(s[3]) + '<span class="num" style="margin-left:6px">' + up + '%</span></td></tr>';
-      }).join('');
-      svcTable.innerHTML = '<tr><th>服务</th><th>域名</th><th>状态</th><th>延迟</th><th>九十日可用率</th></tr>' + rows;
-      document.getElementById('status-checked').textContent = '最近检查：' + new Date().toLocaleString('zh-CN', { hour12: false });
-      document.getElementById('status-count').textContent = '· 第 ' + (check + 1) + ' 轮';
+    function svcMs(v) { return typeof v === 'number' ? Math.round(v) + ' ms' : '—'; }
+    function svcPct(v) { return v ? esc(v) : '—'; }
+    function svcTime(d) { function p(n) { return n < 10 ? '0' + n : n; } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+    function svcRender(list) {
+      svcTable.innerHTML = '<tr><th>服务</th><th>域名</th><th>状态</th><th>响应</th><th>可用率（24h / 30d / 1y）</th></tr>' +
+        list.map(function (s) {
+          var host = String(s.url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+          return '<tr><td><a href="https://status.livewith.cc/" target="_blank" rel="noopener">' + esc(s.name) + '</a></td>' +
+            '<td class="mono">' + esc(host) + '</td><td>' + svcBadge(s.status) + '</td>' +
+            '<td class="num">' + svcMs(s.timeDay) + '</td>' +
+            '<td class="num">' + svcPct(s.uptimeDay) + ' / ' + svcPct(s.uptimeMonth) + ' / ' + svcPct(s.uptimeYear) + '</td></tr>';
+        }).join('');
+      svcCount.textContent = '· ' + list.length + ' 项服务 · 每 5 分钟一轮';
     }
-    document.getElementById('status-refresh').addEventListener('click', function () { check++; render(); });
-    render();
+    function svcLoad() {
+      svcChecked.textContent = '同步中…';
+      fetch(SUMMARY_URL + '?t=' + Date.now()).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (list) {
+        if (!Array.isArray(list) || !list.length) throw new Error('empty');
+        svcRender(list);
+        svcChecked.textContent = '最近同步：' + svcTime(new Date());
+      }).catch(function () {
+        svcChecked.textContent = '无法连接数据源 · 显示 2026-12-06 快照';
+      });
+    }
+    document.getElementById('status-refresh').addEventListener('click', svcLoad);
+    svcLoad();
   }
 
   /* ---------- 资助起草 ---------- */

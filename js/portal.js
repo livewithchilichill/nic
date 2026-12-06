@@ -11,7 +11,7 @@
     { t: '短链重定向服务 · go.livewith.cc', k: '基础设施', u: 'shorturl.html' },
     { t: '统一认证平台 · auth.livewith.cc', k: '基础设施', u: 'auth.html' },
     { t: '统一 RSS 服务与 OPML', k: '基础设施', u: 'rss.html' },
-    { t: '状态监测服务 · 九十日可用率', k: '基础设施', u: 'status.html' },
+    { t: '状态监测服务 · 实时可用性与站点接入', k: '基础设施', u: 'status.html' },
     { t: 'WHOIS 查询（演示）', k: '基础设施', u: 'whois.html' },
     { t: '公告与政策索引', k: '页面', u: 'notices/index.html' },
     { t: '公告：门户 v3 上线与 WHOIS 演示开放', k: '公告', u: 'notices/2026-11-17-portal-v3.html' },
