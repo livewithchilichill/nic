@@ -201,10 +201,10 @@ table.reg .svc-host { font: 11px "Courier New", monospace; color: #555; }
 table.reg td.svc-avail { white-space: nowrap; }
 .svc-strip { display: inline-flex; vertical-align: middle; }
 .svc-strip span { display: block; width: 2px; height: 12px; background: #009966; border-right: 1px solid #fff; box-sizing: border-box; }
-.svc-strip span.off { background: #c8c8c8; }
+.svc-strip span.off { background: #a8a8a8; }
 .svc-strip span.warn { background: #ff9900; }
 .svc-strip span.bad { background: #cc0000; }
-.svc-strip-off { display: inline-block; width: 180px; height: 12px; vertical-align: middle; background: repeating-linear-gradient(90deg, #c8c8c8 0 1px, transparent 1px 2px); }
+.svc-strip-off { display: inline-block; width: 180px; height: 12px; vertical-align: middle; background: repeating-linear-gradient(90deg, #a8a8a8 0 1px, transparent 1px 2px); }
 table.reg th.hd-blue { background: var(--steel); color: #fff; }
 
 /* ---------- 表单 / Win2k 部件 ---------- */
