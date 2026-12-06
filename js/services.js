@@ -48,16 +48,49 @@
     function svcMs(v) { return typeof v === 'number' ? Math.round(v) + ' ms' : '—'; }
     function svcPct(v) { return v ? esc(v) : '—'; }
     function svcTime(d) { function p(n) { return n < 10 ? '0' + n : n; } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+    function svcDayKey(d) { function p(n) { return n < 10 ? '0' + n : n; } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+    var svcSince = new Date((svcTable.getAttribute('data-since') || '2026-12-06') + 'T00:00:00');
+    function svcElapsed() {
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      return Math.max(1, Math.floor((today - svcSince) / 86400000) + 1);
+    }
+    function svcStrip(s) {
+      var elapsed = svcElapsed();
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var cells = '';
+      for (var i = 0; i < 90; i++) {
+        var day = new Date(today.getTime() - (89 - i) * 86400000);
+        var key = svcDayKey(day);
+        if (elapsed < 90) {
+          cells += '<span class="off" title="监测未满 90 天（第 ' + elapsed + ' 天），进度条置灰"></span>';
+        } else {
+          var down = Number((s.dailyMinutesDown || {})[key]) || 0;
+          var cls = down >= 60 ? 'bad' : down > 0 ? 'warn' : '';
+          cells += '<span class="' + cls + '" title="' + key + '：' + (down ? down + ' 分钟不可用' : '无故障记录') + '"></span>';
+        }
+      }
+      return '<span class="svc-strip">' + cells + '</span>';
+    }
+    function svcUptime(s) {
+      if (svcElapsed() < 90) return svcPct(s.uptime);
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var down = 0;
+      for (var i = 0; i < 90; i++) {
+        var key = svcDayKey(new Date(today.getTime() - i * 86400000));
+        down += Number((s.dailyMinutesDown || {})[key]) || 0;
+      }
+      return ((90 * 1440 - down) / (90 * 1440) * 100).toFixed(2) + '%';
+    }
     function svcRender(list) {
-      svcTable.innerHTML = '<tr><th>服务</th><th>域名</th><th>状态</th><th>响应</th><th>可用率（24h / 30d / 1y）</th></tr>' +
+      svcTable.innerHTML = '<tr><th>服务</th><th>状态</th><th>延迟</th><th>九十日可用率</th></tr>' +
         list.map(function (s) {
           var host = String(s.url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-          return '<tr><td><a href="https://status.livewith.cc/" target="_blank" rel="noopener">' + esc(s.name) + '</a></td>' +
-            '<td class="mono">' + esc(host) + '</td><td>' + svcBadge(s.status) + '</td>' +
+          return '<tr><td><a href="https://status.livewith.cc/" target="_blank" rel="noopener">' + esc(s.name) + '</a><br><span class="svc-host">' + esc(host) + '</span></td>' +
+            '<td>' + svcBadge(s.status) + '</td>' +
             '<td class="num">' + svcMs(s.timeDay) + '</td>' +
-            '<td class="num">' + svcPct(s.uptimeDay) + ' / ' + svcPct(s.uptimeMonth) + ' / ' + svcPct(s.uptimeYear) + '</td></tr>';
+            '<td class="svc-avail">' + svcStrip(s) + ' <span class="num">' + svcUptime(s) + '</span></td></tr>';
         }).join('');
-      svcCount.textContent = '· ' + list.length + ' 项服务 · 每 5 分钟一轮';
+      svcCount.textContent = '· ' + list.length + ' 项服务 · 每 5 分钟一轮 · 监测第 ' + svcElapsed() + ' 天';
     }
     function svcLoad() {
       svcChecked.textContent = '同步中…';

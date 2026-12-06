@@ -19,7 +19,7 @@
 | `shorturl.html` | 短链重定向服务：生成/复制/解析(命中+1)/删除 |
 | `auth.html` | 统一认证：票据流程 SVG、scopes、接入步骤、状态 |
 | `rss.html` | 统一 RSS 服务：四源 + OPML 下载 + feed.xml 实时解析预览 |
-| `status.html` | 状态监测（已上线）：同步 status.livewith.cc 的 Upptime 汇总，七站状态/响应/24h·30d·1y 可用率、事件入口、PR 接入指引 |
+| `status.html` | 状态监测（已上线）：同步 status.livewith.cc 的 Upptime 汇总，七站状态/延迟/九十日可用率（未满 90 天进度条置灰）、事件入口、PR 接入指引 |
 | `whois.html` | 伪 WHOIS：domain/handle/alias/ns/help、ERROR:101、查询历史、复制输出 |
 | `notices/` | 公告与政策索引 + 全文；单一数据源 `data/notices.json` → `tools/build-notices.mjs` 生成索引/详情/`feed.xml`/三个分类源/`opml.xml`，`tools/verify-notices.mjs` 交叉校验 |
 | `support.html` | 支持 PNIC：捐助（层级/通道/鸣谢/透明）、参与（入册四步/开放任务认领）、联系（邮箱矩阵/PGP/起草）三合一 |
