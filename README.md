@@ -19,7 +19,7 @@
 | `shorturl.html` | 短链重定向服务：生成/复制/解析(命中+1)/删除 |
 | `auth.html` | 统一认证：票据流程 SVG、scopes、接入步骤、状态 |
 | `rss.html` | 统一 RSS 服务：四源 + OPML 下载 + feed.xml 实时解析预览 |
-| `status.html` | 状态监测：九服务状态/延迟/九十日可用率 strips、立即检查、事件历史 |
+| `status.html` | 状态监测（已上线）：同步 status.livewith.cc 的 Upptime 汇总，七站状态/响应/24h·30d·1y 可用率、事件入口、PR 接入指引 |
 | `whois.html` | 伪 WHOIS：domain/handle/alias/ns/help、ERROR:101、查询历史、复制输出 |
 | `notices/` | 公告与政策索引 + 全文；单一数据源 `data/notices.json` → `tools/build-notices.mjs` 生成索引/详情/`feed.xml`/三个分类源/`opml.xml`，`tools/verify-notices.mjs` 交叉校验 |
 | `support.html` | 支持 PNIC：捐助（层级/通道/鸣谢/透明）、参与（入册四步/开放任务认领）、联系（邮箱矩阵/PGP/起草）三合一 |
@@ -35,7 +35,19 @@
 - 顶栏仅一枚「Live with ChiliChill 网群 ▾」下拉；页脚仅留 Last modified 与 © 两行加收尾红线与 slogan
 - 工单与演示短址存于 localStorage；注册库地址采用 RFC5737 文档段
 
-- **待上线总开关**：js/portal.js 末段 PNIC_PENDING = true 时，除 404 外各页 <main> 按 H2 切分的功能/信息模块统一换成「待上线 · COMING SOON」占位（原 DOM 仅 hidden + inert，不删除），跑马灯与首页轮播同步标注待上线；目录、导航、页眉页脚保持可用。上线时改为 alse，或在单页 <body data-launch="live"> 放行。
+- **待上线总开关**：js/portal.js 末段 PNIC_PENDING = true 时，除 404 外各页 <main> 按 H2 切分的功能/信息模块统一换成「待上线 · COMING SOON」占位（原 DOM 仅 hidden + inert，不删除），跑马灯与首页轮播同步标注待上线；目录、导航、页眉页脚保持可用。上线时改为 false，或在单页 <body data-launch="live"> 放行。
+
+## 构建与发布
+
+公告以 `data/notices.json` 为单一数据源。推送 `main` 后 GitHub Actions（`.github/workflows/deploy.yaml`）自动执行：
+
+1. `node tools/build-notices.mjs`：生成公告索引、详情页、`feed.xml`、三个分类 RSS 与 `opml.xml`；
+2. `node tools/verify-notices.mjs`：交叉校验数据源、索引、详情、RSS 与 OPML；
+3. `node tools/check-links.mjs`：检查全部 HTML 的站内 `href/src` 断链；
+4. `node tools/stage.mjs`：组装 `dist/`（含 `CNAME`），只保留运行时文件；
+5. `actions/deploy-pages`：将 `dist/` 发布到 GitHub Pages。
+
+仓库 Settings → Pages 的 Source 需设为 **GitHub Actions**。仅更新公告时，编辑 `data/notices.json` 并推送即可，无需手工重建页面。本地预览先运行 `node tools/build-notices.mjs && node tools/stage.mjs`，再用任意静态服务器指向 `dist/`。
 
 ## 声明
 
