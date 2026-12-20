@@ -14,6 +14,8 @@ const FILES = [
   'feed.xml', 'opml.xml', 'CNAME'
 ];
 const DIRS = ['assets', 'css', 'js', 'notices', 'feeds'];
+/* 其他项目发布进本仓库的目录：存在就复制，缺席不报错（例如 CCFacts 项目主页推送的 ccfacts/） */
+const OPTIONAL_DIRS = ['ccfacts'];
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist');
@@ -26,5 +28,9 @@ for (const d of DIRS) {
   if (!existsSync(d)) throw new Error('missing directory: ' + d);
   cpSync(d, join('dist', d), { recursive: true });
 }
+const copiedOptional = OPTIONAL_DIRS.filter((d) => existsSync(d));
+for (const d of copiedOptional) {
+  cpSync(d, join('dist', d), { recursive: true });
+}
 
-console.log('STAGE OK: dist/ = ' + FILES.length + ' files + ' + DIRS.join(', '));
+console.log('STAGE OK: dist/ = ' + FILES.length + ' files + ' + [...DIRS, ...copiedOptional].join(', '));
